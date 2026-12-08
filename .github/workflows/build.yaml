@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 env:
   IS_STABLE: ${{ !contains(github.ref, '-') }}
@@ -30,91 +31,7 @@ jobs:
             arch: arm64
           - platform: android
             os: ubuntu-24.04
-            arch: amd64
-          - platform: android
-            os: ubuntu-24.04
-            arch: arm
-          - platform: android
-            os: ubuntu-24.04
-            arch: universal
-          - platform: android
-            os: ubuntu-24.04
             arch: arm64
-            standard: true
-          - platform: android
-            os: ubuntu-24.04
-            arch: amd64
-            standard: true
-          - platform: android
-            os: ubuntu-24.04
-            arch: arm
-            standard: true
-          - platform: android
-            os: ubuntu-24.04
-            arch: universal
-            standard: true
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-            sign: true
-          - platform: windows
-            os: windows-11-arm
-            arch: arm64
-            sign: ${{ !contains(github.ref_name, 'pre') }}
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-            compatible: true
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-            standard: true
-            sign: true
-          - platform: windows
-            os: windows-11-arm
-            arch: arm64
-            standard: true
-          - platform: windows
-            os: windows-2022
-            arch: amd64
-            compatible: true
-            standard: true
-          - platform: macos
-            os: macos-26
-            arch: arm64
-          - platform: macos
-            os: macos-26
-            arch: amd64
-          - platform: macos
-            os: macos-26
-            arch: arm64
-            standard: true
-          - platform: macos
-            os: macos-26
-            arch: amd64
-            standard: true
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-          - platform: linux
-            os: ubuntu-24.04-arm
-            arch: arm64
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-            compatible: true
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-            standard: true
-          - platform: linux
-            os: ubuntu-24.04-arm
-            arch: arm64
-            standard: true
-          - platform: linux
-            os: ubuntu-22.04
-            arch: amd64
-            compatible: true
             standard: true
 
     steps:
@@ -485,7 +402,7 @@ jobs:
           if ('${{ matrix.compatible }}' -eq 'true') { $descParts += 'compatible' }
           if ('${{ matrix.standard }}' -eq 'true') { $descParts += 'standard' }
           $desc = $descParts -join '-'
-          $installer = (Resolve-Path "dist/Bettbox-*-windows-$desc-setup.exe").Path
+          $installer = (Resolve-Path "dist/HuoBox-*-windows-$desc-setup.exe").Path
           echo "INSTALLER_PATH=$installer" | Out-File -FilePath $env:GITHUB_ENV -Append
           echo "INSTALLER_FILENAME=$(Split-Path -Leaf $installer)" | Out-File -FilePath $env:GITHUB_ENV -Append
 
@@ -537,7 +454,7 @@ jobs:
         if: matrix.platform != 'linux' && matrix.platform != 'windows'
         uses: actions/upload-artifact@v7
         with:
-          name: Bettbox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}
+          name: HuoBox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}
           path: ./dist/*
           archive: false
           overwrite: true
@@ -546,7 +463,7 @@ jobs:
         if: matrix.platform == 'windows'
         uses: actions/upload-artifact@v7
         with:
-          name: Bettbox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}-installer
+          name: HuoBox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}-installer
           path: ./dist/*.exe
           archive: false
           overwrite: true
@@ -555,7 +472,7 @@ jobs:
         if: matrix.platform == 'windows' && matrix.arch == 'amd64' && matrix.standard != true
         uses: actions/upload-artifact@v7
         with:
-          name: Bettbox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}-portable
+          name: HuoBox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}-portable
           path: ./dist/*.zip
           archive: false
           overwrite: true
@@ -564,7 +481,7 @@ jobs:
         if: matrix.platform == 'linux'
         uses: actions/upload-artifact@v7
         with:
-          name: Bettbox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}-deb
+          name: HuoBox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}-deb
           path: ./dist/*.deb
           archive: false
           overwrite: true
@@ -573,7 +490,7 @@ jobs:
         if: matrix.platform == 'linux' && matrix.arch == 'amd64'
         uses: actions/upload-artifact@v7
         with:
-          name: Bettbox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}-AppImage
+          name: HuoBox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}-AppImage
           path: ./dist/*.AppImage
           archive: false
           overwrite: true
@@ -582,7 +499,7 @@ jobs:
         if: matrix.platform == 'linux' && matrix.arch == 'amd64'
         uses: actions/upload-artifact@v7
         with:
-          name: Bettbox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}-rpm
+          name: HuoBox-${{ matrix.platform }}-${{ matrix.arch }}${{ matrix.compatible == true && '-compatible' || '' }}${{ matrix.standard == true && '-standard' || '' }}-rpm
           path: ./dist/*.rpm
           archive: false
           overwrite: true
@@ -601,14 +518,14 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: ./dist/
-          pattern: Bettbox-*
+          pattern: HuoBox-*
           merge-multiple: true
           skip-decompress: true
 
       - name: Generate checksums
         run: |
           cd dist
-          find . -maxdepth 1 -type f -name 'Bettbox-*' -printf '%f\n' | sort | xargs -d '\n' sha256sum > sha256sums.txt
+          find . -maxdepth 1 -type f -name 'HuoBox-*' -printf '%f\n' | sort | xargs -d '\n' sha256sum > sha256sums.txt
 
       - name: Generate release.md
         run: |
@@ -626,7 +543,7 @@ jobs:
 
       - name: Detect existing release
         id: release
-        if: ${{ env.SHOULD_RELEASE == 'true' }}
+        if: ${{ env.SHOULD_RELEASE == 'true' && github.ref_type == 'tag' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -637,7 +554,7 @@ jobs:
           fi
 
       - name: Release
-        if: ${{ env.SHOULD_RELEASE == 'true' }}
+        if: ${{ env.SHOULD_RELEASE == 'true' && github.ref_type == 'tag' }}
         uses: softprops/action-gh-release@v3.0.0
         with:
           files: ./dist/*
@@ -645,7 +562,7 @@ jobs:
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}
 
       - name: Dispatch AUR update
-        if: ${{ env.SHOULD_RELEASE == 'true' }}
+        if: ${{ env.SHOULD_RELEASE == 'true' && github.ref_type == 'tag' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.AUR_UPDATER_TOKEN }}
