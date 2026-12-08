@@ -17,6 +17,7 @@ import (
 	"github.com/metacubex/mihomo/common/utils"
 	"github.com/metacubex/mihomo/common/yaml"
 	"github.com/metacubex/mihomo/config"
+	C "github.com/metacubex/mihomo/constant"
 	LC "github.com/metacubex/mihomo/listener/config"
 )
 
@@ -247,6 +248,9 @@ func loopbackAddress(address string) string {
 }
 
 func patchDns(raw *config.RawConfig) {
+	if !raw.DNS.Enable || len(raw.DNS.NameServer) == 0 {
+		raw.DNS = defaultDns(raw.IPv6)
+	}
 	raw.DNS.FallbackFilter.GeoSite = []string{}
 	raw.DNS.FallbackFilter.Domain = []string{}
 	if !raw.IPv6 {
@@ -271,6 +275,33 @@ func patchDns(raw *config.RawConfig) {
 	if noProviders && hasLocalNameserver && strings.HasPrefix(listen, "0.0.0.0") {
 		raw.DNS.Listen = "127.0.0.1" + strings.TrimPrefix(listen, "0.0.0.0")
 	}
+}
+
+// defaultDns returns the fallback DNS used when the profile does not enable one.
+// It intentionally avoids rule-set references so it works with any profile, and
+// always includes system:// so resolution falls back to the system resolver.
+func defaultDns(ipv6 bool) config.RawDNS {
+	dns := config.DefaultRawConfig().DNS
+	dns.Enable = true
+	dns.IPv6 = ipv6
+	dns.Listen = "0.0.0.0:10053"
+	dns.EnhancedMode = C.DNSFakeIP
+	dns.FakeIPRange = "198.18.0.1/16"
+	if ipv6 {
+		dns.FakeIPRange6 = "2001:2::1/48"
+	}
+	dns.DefaultNameserver = []string{"223.5.5.5", "119.29.29.29", "system://"}
+	dns.NameServer = []string{"system://"}
+	dns.ProxyServerNameserver = []string{
+		"https://223.5.5.5/dns-query",
+		"https://doh.pub/dns-query",
+		"system://",
+	}
+	dns.Fallback = nil
+	dns.NameServerPolicy = nil
+	dns.ProxyServerNameserverPolicy = nil
+	dns.DirectNameServer = nil
+	return dns
 }
 
 func groupName(group map[string]any) (string, bool) {

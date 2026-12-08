@@ -139,3 +139,19 @@ rules:
 		t.Fatalf("got:\n%s\nwant:\n%s", out, want)
 	}
 }
+
+func TestRuntimeConfigInjectsFallbackDns(t *testing.T) {
+	profile := `proxies:
+  - {name: A, type: ss, server: a.com, port: 1, cipher: aes-128-gcm, password: x}
+rules:
+  - MATCH,DIRECT
+`
+	// A missing patch skips patching entirely, so pass an empty one.
+	out := runtimeConfigFor(t, "p.yaml", profile, &PatchParams{})
+	if !strings.Contains(out, "\ndns:\n") || !strings.Contains(out, "\n  enable: true\n") {
+		t.Fatalf("fallback dns missing:\n%s", out)
+	}
+	if !strings.Contains(out, "system://") {
+		t.Fatalf("system nameserver missing:\n%s", out)
+	}
+}

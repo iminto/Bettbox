@@ -331,13 +331,43 @@ dns: {enable: true, listen: 0.0.0.0:1053, nameserver: [223.5.5.5]}
 	}
 }
 
-func TestApplyPatchDnsDisabledKept(t *testing.T) {
-	rawCfg := parsePatchProfile(t, "dns: {enable: false, nameserver: ['10.0.0.1']}\n")
+func TestApplyPatchDnsFallback(t *testing.T) {
+	previous := patchForAndroid
+	patchForAndroid = false
+	defer func() { patchForAndroid = previous }()
+
+	cases := []string{
+		"dns: {enable: false, nameserver: ['10.0.0.1']}",
+		"dns: {enable: true, nameserver: []}",
+		"",
+	}
+	for _, profile := range cases {
+		rawCfg := parsePatchProfile(t, profile+"\n")
+		if _, err := applyPatch(rawCfg, patchParams(t, `{}`)); err != nil {
+			t.Fatal(err)
+		}
+		if !rawCfg.DNS.Enable {
+			t.Errorf("%q: dns should be enabled", profile)
+		}
+		if !slices.Contains(rawCfg.DNS.NameServer, "system://") {
+			t.Errorf("%q: nameserver = %v, want system://", profile, rawCfg.DNS.NameServer)
+		}
+		if slices.Contains(rawCfg.DNS.NameServer, "10.0.0.1") {
+			t.Errorf("%q: profile nameserver should be replaced, got %v", profile, rawCfg.DNS.NameServer)
+		}
+		if len(rawCfg.DNS.DefaultNameserver) == 0 {
+			t.Errorf("%q: default nameserver should not be empty", profile)
+		}
+	}
+}
+
+func TestApplyPatchDnsEnabledKept(t *testing.T) {
+	rawCfg := parsePatchProfile(t, "dns: {enable: true, nameserver: ['10.0.0.1']}\n")
 	if _, err := applyPatch(rawCfg, patchParams(t, `{}`)); err != nil {
 		t.Fatal(err)
 	}
-	if rawCfg.DNS.Enable || !reflect.DeepEqual(rawCfg.DNS.NameServer, []string{"10.0.0.1"}) {
-		t.Errorf("disabled dns should be kept: enable = %t, nameserver = %v", rawCfg.DNS.Enable, rawCfg.DNS.NameServer)
+	if !rawCfg.DNS.Enable || !reflect.DeepEqual(rawCfg.DNS.NameServer, []string{"10.0.0.1"}) {
+		t.Errorf("enabled dns should be kept: enable = %t, nameserver = %v", rawCfg.DNS.Enable, rawCfg.DNS.NameServer)
 	}
 }
 
