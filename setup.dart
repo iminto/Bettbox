@@ -135,15 +135,27 @@ class Build {
   }
 
   static String getTags(BuildItem buildItem, {bool standard = false}) {
+    final tags = <String>[];
     if (!standard) {
-      return 'no_easytier,no_tailscale,no_zerotier,no_fake_tcp,with_low_memory';
+      tags.addAll([
+        'no_easytier',
+        'no_tailscale',
+        'no_zerotier',
+        'no_fake_tcp',
+        'no_naive',
+        'with_low_memory',
+      ]);
+    } else {
+      tags.add('with_gvisor');
+      if (buildItem.target == Target.android &&
+          buildItem.archName == 'armeabi-v7a') {
+        tags.add('with_low_memory');
+      }
     }
-    final baseTags = 'with_gvisor';
-    if (buildItem.target == Target.android &&
-        buildItem.archName == 'armeabi-v7a') {
-      return '$baseTags,with_low_memory';
+    if (buildItem.target == Target.android) {
+      tags.add('cmfa');
     }
-    return baseTags;
+    return tags.join(',');
   }
 
   static String tagsMarkerPath(BuildItem buildItem) => join(
@@ -255,6 +267,7 @@ class Build {
       corePaths.add(outPath);
 
       final Map<String, String> env = {};
+      env['GOEXPERIMENT'] = 'nogreenteagc';
       env['GOOS'] = item.target.os;
       if (item.arch != null) {
         env['GOARCH'] = item.arch!.name;
@@ -430,10 +443,6 @@ class Build {
     AssetDownloadItem(
       url: 'https://github.com/appshubcc/bett-rules/releases/download/latest/BundleMRS.7z',
       fileName: 'BundleMRS.7z',
-    ),
-    AssetDownloadItem(
-      url: 'https://github.com/Zephyruso/zashboard/releases/download/v3.29.1/dist-no-fonts.zip',
-      fileName: 'zash.zip',
     ),
   ];
 
